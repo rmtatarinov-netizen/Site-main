@@ -1,0 +1,7 @@
+/План.md
+.env
+.env.*
+!.env.example
+registry/auth/
+__pycache__/
+*.pyc

@@ -1,0 +1,18 @@
+# Override для HTTPS: docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+# Требует уже выпущенный сертификат в volume certbot_conf (см. scripts/tls-init.sh).
+services:
+  nginx:
+    ports:
+      - "${NGINX_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Укажите DOMAIN в .env}
+      NGINX_ENVSUBST_FILTER: "DOMAIN"
+    command: ["nginx", "-g", "daemon off;"]
+    entrypoint: ["/bin/sh", "/usr/local/bin/nginx-entrypoint.sh"]
+    volumes: !override
+      - ./frontend/site:/usr/share/nginx/html:ro
+      - ./frontend/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./frontend/nginx/entrypoint.sh:/usr/local/bin/nginx-entrypoint.sh:ro
+      - certbot_www:/var/www/certbot
+      - certbot_conf:/etc/letsencrypt:ro
